@@ -1,0 +1,11 @@
+.search-bar-container {
+    margin-bottom: 20px;
+}
+
+.search-bar-input {
+    width: 300px;
+    max-width: 60%;
+    border-radius: 20px;
+    border-color: blue;;
+    
+}

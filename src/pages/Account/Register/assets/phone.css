@@ -1,0 +1,14 @@
+.phone-input .flag-dropdown {
+    background-color: green !important;
+    border: none !important;
+  }
+  
+  /* Remove the border around the input and country code */
+  .phone-input input {
+    border: none !important;
+  }
+  
+  /* Optional: Make sure the dropdown flag has no border */
+  .phone-input .flag {
+    border: none !important;
+  }

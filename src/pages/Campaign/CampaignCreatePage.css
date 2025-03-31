@@ -1,0 +1,16 @@
+/* CampaignCreatePage.css */
+.image-preview-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+
+
+.remove-image-button {
+    margin-top: 10px;
+}
+.text-danger {
+    color: red;
+}

@@ -81,8 +81,9 @@ const AccountVerificationPage = ({ show, email }) => {
     }, [verified, dispatch, navigate]);
 
     return (
-        <div className={`py-[40px] text-center ${show ? "block" : "hidden"}`}>
-            <h1 className='text-ml font-bold mb-[7px]'>Enter Verification Code</h1>
+        <div className={`flex py-[40px] md:py-0 items-center justify-center md:min-h-[368px] lg:h-[608px]  xl:h-[824px] ${show ? "block" : "hidden"}`}>
+            <div className="text-center flex flex-col justify-center items-center">
+                <h1 className='text-ml font-bold mb-[7px]'>Enter Verification Code</h1>
             <Form>
                 <Form.Label className='text-sm font-normal mb-[33px]'>
                     We’ve just sent a verification code to <span className='font-bold text-peepgreen'>{email}</span>
@@ -120,6 +121,7 @@ const AccountVerificationPage = ({ show, email }) => {
                 >
                     Resend Code
                 </button>
+            </div>
             </div>
         </div>
     );

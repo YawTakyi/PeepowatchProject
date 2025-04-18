@@ -24,5 +24,4 @@ yarn-debug.log*
 yarn-error.log*
 settings.py
 
-package.json
 pycache

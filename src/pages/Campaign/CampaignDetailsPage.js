@@ -174,7 +174,7 @@ function CampaignDetailsPage() {
         }
         return <p className=' h-fit xl:h-max-[95px] h-max-[114px] font-normal text-sm text-peepinput '>{description}</p>;
     };
-    const progressPercentage = Math.min((campaign.total_donations / campaign.funding_goal) * 100, 100);
+    const progressPercentage = Math.round(Math.min((campaign.total_donations / campaign.funding_goal) * 100, 100));
 
     const capitalizeFirstLetter = (str) =>
         str
@@ -195,225 +195,7 @@ function CampaignDetailsPage() {
         <>
             <div className='pt-[126px] md:pt-[127px] lg:pt-[148px] xl:pt-[173px] px-[30px] md:px-[44px] lg:px-[67px] xl:pl-[122px] xl:pr-[257px] pb-[136px] flex-col justify-between'>
                 {/* Share Modal */}
-                {/* <ShareModal
-                    show={showShareModal}
-                    handleClose={handleCloseShareModal}
-                    campaignLink={campaignLink}
-                    campaignName={campaign.campaign_name}
-                /> */}
-
-                {/* Delete Confirmation Modal */}
-                {/* <Modal show={show} onHide={handleClose}>
-                    <Modal.Header closeButton>
-                        <Modal.Title>
-                            <i style={{ color: "#e6e600" }} className="fas fa-exclamation-triangle"></i>
-                            {" "}
-                            Delete Confirmation
-                        </Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>Are you sure you want to delete this campaign <em>"{campaign.campaign_name}"</em>?</Modal.Body>
-                    <Modal.Footer>
-                        <Button variant="danger" onClick={confirmDelete}>
-                            Confirm Delete
-                        </Button>
-                        <Button variant="primary" onClick={handleClose}>
-                            Cancel
-                        </Button>
-                    </Modal.Footer>
-                </Modal>
-
-                {loading && (
-                    <div style={{ display: "flex" }}>
-                        <h5>Getting Campaign Details</h5>
-                        <span className="ml-2">
-                            <Spinner animation="border" />
-                        </span>
-                    </div>
-                )}
-                {error ? (
-                    <Message variant='danger'>{error}</Message>
-                ) : (
-                    <div>
-                        <Container>
-                            <Row>
-                                <b>{campaign.campaign_name}</b>
-                                <Col md={6}>
-                                    <Card.Img variant="top" src={`http://127.0.0.1:8000/${campaign.image}`} height="420" style={{ width: "40%" }} />
-                                    <b>{campaign.campaign_intro}</b>
-
-                                    {renderDescription(campaign.campaign_description)}
-                                    <p>{formatDate(campaign.created_at)}</p> {/* Display formatted date */}
-
-                {/* <div>
-                                        <p>{`${campaign.campaign_creator_first_name} ${campaign.campaign_creator_last_name} is organizing this campaign.`}</p>
-                                        <button
-                                            onClick={handleShowContactOrganizerModal}
-                                            className="ml-2 mt-2 btn btn-primary btn-sm button-focus-css"  >
-                                            Send {campaign.campaign_creator_first_name} {campaign.campaign_creator_last_name} a message
-                                        </button>
-                                        <ContactOrganizerModal
-                                            show={showContactOrganizerModal}
-                                            handleClose={handleCloseContactOrganizerModal}
-                                            organizerEmail={campaign.campaign_creator_email}
-                                            organizerFirstName={campaign.campaign_creator_first_name}
-                                            organizerLastName={campaign.campaign_creator_last_name}
-                                            campaign={campaign.id}
-                                        />
-                                    </div>
-
-                                    {userInfo ? (
-                                        <span style={{ display: "flex" }}>
-                                            {userInfo.id === campaign.user ? (
-                                                <>
-                                                    <button
-                                                        className="ml-2 mt-2 btn btn-primary btn-sm button-focus-css"
-                                                        onClick={handleEditCampaign}
-                                                        style={{ width: "100%" }}
-                                                    >
-                                                        Edit Campaign
-                                                    </button>
-                                                    <button
-                                                        className="btn mt-2 btn-danger btn-sm button-focus-css"
-                                                        style={{ width: "100%" }}
-                                                        onClick={handleShow}
-                                                    >
-                                                        Delete Campaign
-                                                    </button>
-                                                    <button
-                                                        className="ml-2 mt-2 btn btn-primary btn-sm button-focus-css"
-                                                        onClick={handleShowTeamMemberModal}
-                                                        style={{ width: "100%" }}
-                                                    >
-                                                        Add Team Member
-                                                    </button>
-                                                    <TeamMemberModal
-                                                        show={showTeamMemberModal}
-                                                        handleClose={handleCloseTeamMemberModal}
-                                                        campaign={campaign.id}
-                                                    />
-                                                </>
-                                            ) : (
-                                                <Alert className="alert alert-success mt-2">
-                                                    <p>Click donate button to support campaign.</p>
-                                                </Alert>
-                                            )}
-                                        </span>
-                                    ) : (
-                                        <Alert className="alert alert-danger mt-2">
-                                            <p>Login to support this campaign.</p>
-                                        </Alert>
-                                    )}
-                                </Col>
-
-                                <Col md={6}>
-                                    <Card.Title>{campaign.campaign_details}</Card.Title>
-                                    <hr />
-                                    <button className="btn btn-primary" onClick={handleDonateClick}>
-                                        <span>Donate with Paystack</span>
-                                    </button>
-                                </Col>
-                            </Row> */}
-
-                {/* Display Withdrawals */}
-                {/* {campaign.total_donations > 0 && (
-                                <div className="mt-3">
-                                    <ProgressBar
-                                        now={progressPercentage}
-                                        label={`${Math.round(progressPercentage)}%`}
-                                        variant="success"
-                                    />
-                                </div>
-                            )}
-
-                            <p>{`GHS${campaign.total_donations} raised of GHS${campaign.funding_goal} goal`}</p>
-                            <Row>
-
-                                <Row>
-                                    <button
-                                        className="ml-2 mt-2 btn btn-primary btn-sm button-focus-css"
-                                        onClick={handleShowShareModal}
-                                        style={{ width: "10%" }}
-                                    >
-                                        Share Campaign
-                                    </button>
-                                </Row>
-                                <Col>
-                                    <h4>Withdrawals ({withdrawals.length})</h4>
-                                    {withdrawalsLoading ? (
-                                        <Spinner animation="border" />
-                                    ) : withdrawalsError ? (
-                                        <Message variant='danger'>{withdrawalsError}</Message>
-                                    ) : (
-                                        <>
-                                            <p>Total Amount Withdrawn: GHS{totalWithdrawals}</p>
-                                            <p>Total Amount Left: GHS{amountLeft}</p>
-                                            {withdrawals.map(withdrawal => (
-                                                <div key={withdrawal.id}>
-                                                    <p>User: {withdrawal.user}, Amount: GHS{withdrawal.amount}, Method: {withdrawal.withdrawal_method}, Purpose: {withdrawal.purpose}, Date: {formatDate(withdrawal.date_created)}</p>
-                                                </div>
-                                            ))}
-                                        </>
-                                    )}
-                                </Col>
-                            </Row>
-
-                            <Row>
-                                {donation.length > 0 ? (
-                                    <Col>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                            <h4>Donations ({donation.length})</h4>
-                                            {donation.length > 4 && (
-                                                <button
-                                                    className="ml-2 mt-2 btn btn-primary btn-sm button-focus-css"
-                                                    onClick={handleShowAllDonationsModal}
-                                                >
-                                                    See All
-                                                </button>
-                                            )}
-                                        </div>
-                                        {donationLoading ? (
-                                            <Spinner animation="border" />
-                                        ) : donationError ? (
-                                            <Message variant='danger'>{donationError}</Message>
-                                        ) : (
-                                            <div style={{ height: '200px', overflowY: 'scroll' }}>
-                                                {donation.slice(0, 10).map(donation => (
-                                                    <div key={donation.id}>
-                                                        <p>Donor: {donation.name}, Amount: GHS{donation.amount}, When: {formatTimeSince(donation.date_created)}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </Col>
-                                ) : (
-                                    <Col>
-                                        <h4>Donations (0)</h4>
-                                        <p>Be the first to donate to this campaign.</p>
-                                    </Col>
-                                )}
-                            </Row> */}
-
-
-                {/* <Row>
-                                {staff.length > 0 && (
-                                    <Col>
-                                        <h4>Campaign team ({staff.length})</h4>
-                                        {staffLoading ? (
-                                            <Spinner animation="border" />
-                                        ) : staffError ? (
-                                            <Message variant='danger'>{staffError}</Message>
-                                        ) : (
-                                            staff.map(member => (
-                                                <div key={member.id}>
-                                                    <p>Name: {member.user.first_name} {member.user.last_name}</p>
-                                                    <p>Role: {member.role}</p>
-                                                </div>
-                                            ))
-                                        )}
-                                    </Col>
-                                )}
-                            </Row>
-                        </Container> */}
+ 
 
                 {/* new */}
                 <div className=" cursor-pointer flex flex-col md:flex-row md:flex-grow md:gap-[22px] xl:gap-[41px] justify-between mb-[86px] ">
@@ -444,7 +226,7 @@ function CampaignDetailsPage() {
                                                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
                                             </svg>
                                         </Button>
-                                        <p className="text-peepinput text-base" >Add</p>
+                                        <p className="text-peepinput text-base" >Add a Team Member</p>
                                         <TeamMemberModal
                                             show={showTeamMemberModal}
                                             handleClose={handleCloseTeamMemberModal}
@@ -620,7 +402,7 @@ function CampaignDetailsPage() {
                                             <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
                                         </svg>
                                     </Button>
-                                    <p className="text-peepinput text-base" >Add</p>
+                                    <p className="text-peepinput text-base" >Add a Team Member</p>
                                     <TeamMemberModal
                                         show={showTeamMemberModal}
                                         handleClose={handleCloseTeamMemberModal}
@@ -758,7 +540,7 @@ function CampaignDetailsPage() {
 
                         <div className='mt-[25px] flex flex-col xl:flex-row gap-[16px]'>
                             <button className="w-full   rounded-[5px] text-white bg-peepgreen h-[40px] text-sm font-bold" onClick={handleDonateClick}>
-                                <span>Donate with Paystack</span>
+                                <span>Donate</span>
                             </button>
                             <button
                                 onClick={handleShowContactOrganizerModal}
@@ -806,9 +588,9 @@ function CampaignDetailsPage() {
                                 </>
                             )}
                         </div>
-                        <button className="  text-sm font-bold w-[54.2%] md:w-[170px] h-[40px] border border-peepmedgray rounded ">
+                        {/* <button className="  text-sm font-bold w-[54.2%] md:w-[170px] h-[40px] border border-peepmedgray rounded ">
                             See All
-                        </button>
+                        </button> */}
                     </div>
 
                     {/* Donations Section */}
@@ -826,8 +608,8 @@ function CampaignDetailsPage() {
                                         <div style={{ overflowY: 'scroll' }}>
                                             {donation.slice(0, 10).map(donation => (
                                                 <div className='mt-[19px]' key={donation.id}>
-                                                    <p className='text-sm font-normal text-peepinput'> {donation.name}</p>
-                                                    <p className='font-bold mt-[5px] text-sm '> GHS{donation.amount} <span className='text-base font-normal text-peepinput ml-[5px]'> {formatTimeSince(donation.date_created)}</span></p>
+                                                    <p className='text-sm font-normal text-peepinput'> {donation.full_name}</p>
+                                                    <p className='font-bold mt-[5px] text-sm '> GHS{donation.amount} <span className='text-base font-normal text-peepinput ml-[5px]'> {formatTimeSince(donation.created_at)}</span></p>
 
                                                 </div>
                                             ))}
@@ -842,9 +624,9 @@ function CampaignDetailsPage() {
                                 </div>
                             )}
                         </div>
-                        <button className="  w-[54.2%] md:w-[170px] text-sm font-bold h-[40px] border border-peepmedgray rounded ">
+                        {/* <button className="  w-[54.2%] md:w-[170px] text-sm font-bold h-[40px] border border-peepmedgray rounded ">
                             See All
-                        </button>
+                        </button> */}
                     </div>
 
                     {/* Campaign Team Section */}
@@ -865,9 +647,9 @@ function CampaignDetailsPage() {
                                     ))
                                 )}
                             </div>
-                            <button className=" w-[54.2%] text-sm font-bold md:w-[170px] h-[40px] border border-peepmedgray rounded mt-[10px]">
+                            {/* <button className=" w-[54.2%] text-sm font-bold md:w-[170px] h-[40px] border border-peepmedgray rounded mt-[10px]">
                                 See All
-                            </button>
+                            </button> */}
                         </div>
                     )}
                 </div>

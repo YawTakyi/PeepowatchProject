@@ -150,7 +150,7 @@ const TeamMemberModal = ({ show, handleClose, campaign }) => {
 
           <h3 className="text-sm lg:text-lg font-normal text-center ">Add a team member to this campaign</h3>
           <div className="mt-[25px]   flex flex-col">
-            <div className="flex flex-row mb-[18px] lg:mb-[30px] ">
+            {/* <div className="flex flex-row mb-[18px] lg:mb-[30px] ">
               <label htmlFor="allowWithdrawal" className="font-bold text-[#33BBC5] justify-center items-center">
                 <input
                   type="checkbox"
@@ -167,7 +167,7 @@ const TeamMemberModal = ({ show, handleClose, campaign }) => {
                 </p>
               </div>
 
-            </div>
+            </div> */}
 
             <div className="flex flex-col text-base">
               <input

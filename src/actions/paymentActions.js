@@ -6,18 +6,21 @@ import {
 
 import axios from 'axios';
 
-// Action to make a payment for a campaign
+import {
+    CHECK_PAYMENT_STATUS_REQUEST,
+    CHECK_PAYMENT_STATUS_SUCCESS,
+    CHECK_PAYMENT_STATUS_FAIL,
+} from '../constants';
+
+// Action to make a payment for a campaign using NanoPay
 export const makePaymentCampaign = (id, formData) => async (dispatch, getState) => {
     try {
-        // Dispatch request action
         dispatch({ type: MAKE_PAYMENT_CAMPAIGN_REQUEST });
 
-        // Get user authentication token from state if available
         const {
             userLoginReducer: { userInfo },
         } = getState();
 
-        // Set request headers with authentication token if available
         const config = {};
         if (userInfo && userInfo.token) {
             config.headers = {
@@ -26,26 +29,80 @@ export const makePaymentCampaign = (id, formData) => async (dispatch, getState) 
             };
         }
 
-        // Make API call to initiate payment for the campaign
-        const { data } = await axios.post(`http://127.0.0.1:8000/payments/initiate-payment/${id}/`, formData, config);
+        // Call your Django API to initiate PaySwitch payment
+        const { data } = await axios.post(
+            `http://127.0.0.1:8000/payments/initiate-payment/${id}/`,
+            formData,
+            config
+        );
 
-        // Dispatch success action with payment data
         dispatch({
             type: MAKE_PAYMENT_CAMPAIGN_SUCCESS,
             payload: data,
         });
 
-        // Redirect to the Paystack payment page using the authorization_url from the response
-        if (data.data && data.data.authorization_url) {
-            window.location.href = data.data.authorization_url;
-        }
+        // UI will handle displaying status messages (modal/polling)
+        // Keep a console log for debugging
+        console.log('Payment initiation response', data);
     } catch (error) {
-        // Dispatch failure action with error message
         dispatch({
             type: MAKE_PAYMENT_CAMPAIGN_FAIL,
-            payload: error.response && error.response.data.detail ? error.response.data.detail : error.message,
+            payload:
+                error.response && error.response.data.detail
+                    ? error.response.data.detail
+                    : error.message,
         });
     }
 };
 
+// Action to check payment status using a payment reference
+export const checkPaymentStatus = (reference) => async (dispatch, getState) => {
+    try {
+        dispatch({ type: CHECK_PAYMENT_STATUS_REQUEST });
 
+        const {
+            userLoginReducer: { userInfo },
+        } = getState();
+
+        const config = {};
+        if (userInfo && userInfo.token) {
+            config.headers = {
+                Authorization: `Bearer ${userInfo.token}`,
+            };
+        }
+
+        // NOTE: update endpoint if your API exposes a different path
+        const { data } = await axios.get(
+            `http://127.0.0.1:8000/payments/payment-status/${reference}/`,
+            config
+        );
+
+        dispatch({ type: CHECK_PAYMENT_STATUS_SUCCESS, payload: data });
+    } catch (error) {
+        dispatch({
+            type: CHECK_PAYMENT_STATUS_FAIL,
+            payload:
+                error.response && error.response.data.detail
+                    ? error.response.data.detail
+                    : error.message,
+        });
+    }
+};
+
+// Start polling payment status; returns a cancel function when dispatched
+export const startPaymentPolling = (reference, intervalMs = 5000) => (dispatch) => {
+    if (!reference) return () => {};
+    // perform an immediate check so we can pick up final states without waiting
+    try {
+        dispatch(checkPaymentStatus(reference));
+    } catch (e) {
+        // ignore
+    }
+
+    const timer = setInterval(() => {
+        dispatch(checkPaymentStatus(reference));
+    }, intervalMs);
+
+    // Return cancel function so caller can clear polling
+    return () => clearInterval(timer);
+};

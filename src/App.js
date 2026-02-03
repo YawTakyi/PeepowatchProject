@@ -35,6 +35,8 @@ import AcceptPatronInvitation from './pages/Patron/AcceptPatronInvitationPage';
 import PatronCampaignWithdrawal from './pages/Withdrawal/PatronCampaignWithdrawalPage';
 import Admin from './pages/Admin/AdminDasboardPage';
 import AccountVerificationPage from './pages/Account/AccountVerificationPage';
+import PaymentVerificationPage from './pages/Donate/PaymentVerificationPage'
+import PayswitchPage from './pages/Donate/PayswitchInlineForm';
 import Footer from './components/Footer';
 import FAQ from './pages/Other/FAQ';
 function App() {
@@ -49,6 +51,7 @@ function App() {
           <Route path="/create-campaign/" element={<CreateCampaign />} /> 
           <Route path="/campaign/:slug/" element={<CampaignDetails />} />
           <Route path="/donate/:slug/" element={<Donate />} />
+          <Route path="/payswitch/:slug/" element={<PayswitchPage />} />
           <Route path="/contact" element={<Contact/>} />
           <Route path="/privacy-policy" element={<PrivacyPolicy/>} />
           <Route path="/terms" element={<Terms/>} />

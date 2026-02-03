@@ -3,7 +3,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useLocation } from 'react-router-dom';
 import { makePaymentCampaign } from '../../actions/paymentActions';
 import Message from '../../components/Message';
-import { Spinner, Row, Col, Container, Card, Button, Form } from 'react-bootstrap';
+import { Spinner, Row, Col, Container, Card, Button, Form, Modal } from 'react-bootstrap';
+import { checkPaymentStatus, startPaymentPolling } from '../../actions/paymentActions';
 import { getCampaignDetails } from '../../actions/campaignActions';
 import verified from '../../images/verified.svg'
 
@@ -21,9 +22,10 @@ function DonatePage() {
         email: '',
         amount: '',
         phonenumber: '',
-        anonymous: false
+        network: '',
+        isAnonymous: false
     });
-    const { fullName, email, amount, phonenumber, anonymous } = formData;
+    const { fullName, email, amount, phonenumber, network, isAnonymous } = formData;
 
 
 
@@ -35,6 +37,72 @@ function DonatePage() {
 
     const makePayment = useSelector(state => state.makePaymentCampaignReducer);
     const { paymentSuccess, paymentData, error: paymentError } = makePayment;
+
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const pollingRef = React.useRef(null);
+    const isPollingRef = React.useRef(false);
+
+    const getPaymentReference = (data) => {
+        if (!data) return null;
+        return data.reference || data.payment_reference || data.transaction_reference || data.id || data.payment_id || data.merchant_reference || null;
+    };
+
+    // Watch payment status and show modal; if status is PENDING start polling
+    useEffect(() => {
+        const status = (paymentData && paymentData.status) ? paymentData.status.toString().toUpperCase() : null;
+        const reference = getPaymentReference(paymentData);
+        console.log('Payment status:', status);
+
+        if (status === 'PENDING') {
+            setShowPaymentModal(true);
+
+            // start polling if not already started and we have a reference
+            if (reference && !pollingRef.current && !isPollingRef.current) {
+                const cancel = dispatch(startPaymentPolling(reference, 5000));
+                if (typeof cancel === 'function') {
+                    pollingRef.current = cancel;
+                } else {
+                    const timer = setInterval(() => dispatch(checkPaymentStatus(reference)), 5000);
+                    pollingRef.current = () => clearInterval(timer);
+                }
+                isPollingRef.current = true;
+            }
+        } else if (status === 'INITIATED') {
+            setShowPaymentModal(true);
+        } else if (status === 'COMPLETED' || status === 'FAILED') {
+            // stop polling and keep modal open to show final result
+            if (pollingRef.current) {
+                try { pollingRef.current(); } catch (e) { /* ignore */ }
+                pollingRef.current = null;
+            }
+            isPollingRef.current = false;
+            setShowPaymentModal(true);
+
+            // auto close after 4 seconds on final states
+            const timer = setTimeout(() => setShowPaymentModal(false), 4000);
+            return () => clearTimeout(timer);
+        } else {
+            // If status is not recognized, stop polling as a safety net
+            if (pollingRef.current) {
+                try { pollingRef.current(); } catch (e) { /* ignore */ }
+                pollingRef.current = null;
+            }
+            isPollingRef.current = false;
+        }
+
+        return () => {
+            // no-op cleanup here; polling persists until a final status is received or component unmount
+        };
+    }, [paymentData.status, dispatch]);
+
+    useEffect(() => {
+        return () => {
+            if (pollingRef.current) {
+                try { pollingRef.current(); } catch (e) { /* ignore */ }
+                pollingRef.current = null;
+            }
+        };
+    }, []);
 
     const [showFullDescription, setShowFullDescription] = useState(false);
     const toggleDescription = () => setShowFullDescription(!showFullDescription);
@@ -114,6 +182,62 @@ function DonatePage() {
                 )}
                 {error && <Message variant='danger'>{error}</Message>}
                 {paymentError && <Message variant='danger'>{paymentError}</Message>}
+                {/* Payment status modal */}
+                <Modal
+                    show={showPaymentModal}
+                    onHide={() => {
+                        const status = (paymentData && paymentData.status) ? paymentData.status.toString().toUpperCase() : null;
+                        if (status !== 'PENDING') setShowPaymentModal(false);
+                    }}
+                    centered
+                    backdrop={(paymentData && paymentData.status && paymentData.status.toString().toUpperCase() === 'PENDING') ? 'static' : true}
+                    keyboard={!(paymentData && paymentData.status && paymentData.status.toString().toUpperCase() === 'PENDING')}
+                >
+                    <Modal.Header>
+                        <Modal.Title>Payment status</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                        {(() => {
+                            const status = (paymentData && paymentData.status) ? paymentData.status.toString().toUpperCase() : null;
+                            if (status === 'PENDING') {
+                                return (
+                                    <div className='flex items-center gap-3'>
+                                        <Spinner animation="border" size="sm" />
+                                        <div>
+                                            <p className='font-bold mb-1'>Payment pending</p>
+                                            <p className='text-sm text-peepinput'>Your payment is still pending. Please approve the prompt on your phone. This dialog will update automatically.</p>
+                                        </div>
+                                    </div>
+                                );
+                            } else if (status === 'INITIATED') {
+                                return <p>A mobile money prompt has been sent to your phone. Please approve the transaction to complete the donation.</p>;
+                            } else if (status === 'COMPLETED') {
+                                return <p className='font-bold text-success'>Payment completed. Thank you!</p>;
+                            } else if (status === 'FAILED') {
+                                return <p className='font-bold text-danger'>Payment failed. Please try again or contact support.</p>;
+                            }
+                            return <p></p>;
+                        })()}
+                    </Modal.Body>
+                    <Modal.Footer>
+                        <Button
+                            variant='secondary'
+                            onClick={() => {
+                                const reference = (paymentData && (paymentData.reference || paymentData.payment_reference || paymentData.transaction_reference || paymentData.id || paymentData.payment_id || paymentData.merchant_reference));
+                                if (reference) dispatch(checkPaymentStatus(reference));
+                            }}
+                        >
+                            Refresh
+                        </Button>
+                        <Button
+                            variant='primary'
+                            onClick={() => setShowPaymentModal(false)}
+                            disabled={(paymentData && paymentData.status && paymentData.status.toString().toUpperCase() === 'PENDING')}
+                        >
+                            Close
+                        </Button>
+                    </Modal.Footer>
+                </Modal>
                 {/* <Container>
                 <Row>
                     <Col md={6}>
@@ -263,8 +387,8 @@ function DonatePage() {
                                     </div>
                                 </div>
                                 <div className="flex  text-[8px] leading-[9.7px] font-normal gap-[21px] lg:text-sm  justify-between items-start ">
-                                    <p className="text-peepinput "> Target {`GH₵${campaign.total_donations}`} </p>
-                                    <p className='text-black'>Raised {`GH₵${campaign.funding_goal}`}</p>
+                                    <p className="text-peepinput "> Target {`GH₵${campaign.funding_goal}`} </p>
+                                    <p className='text-black'>Raised {`GH₵${campaign.total_donations}`}</p>
                                 </div>
                             </div>
 
@@ -277,9 +401,9 @@ function DonatePage() {
                     <div className='mt-[14px] flex flex-col w-full'>
                         <div>
                             <div className='w-full'>
-                                <div className='font-bold text-ml lg:text-xl mb-[8px]'>Make a Donation</div>
+                                <div className='font-bold text-ml lg:text-xl mb-[8px]'></div>
                                 <Form onSubmit={handleSubmit} className='flex flex-col gap-[16px]'>
-                                    <Form.Group controlId='anonymous' className='mb-[17px]'>
+                                    <Form.Group controlId='isAnonymous' className='mb-[17px]'>
                                         <Form.Check
                                             type='checkbox'
                                             label={
@@ -288,9 +412,9 @@ function DonatePage() {
                                                     <span className=' text-peepinput '> (Your name will not be displayed publicly)</span>
                                                 </div>
                                             }
-                                            name='anonymous'
-                                            checked={anonymous}
-                                            onChange={(e) => setFormData({ ...formData, anonymous: e.target.checked })}
+                                            name='isAnonymous'
+                                            checked={isAnonymous}
+                                            onChange={(e) => setFormData({ ...formData, isAnonymous: e.target.checked })}
                                         />
                                     </Form.Group>
                                     <div className='flex flex-col lg:flex-row w-full gap-[16px] lg:gap-[12px] '>
@@ -302,8 +426,8 @@ function DonatePage() {
                                                 value={fullName}
                                                 placeholder='Enter your name'
                                                 onChange={handleChange}
-                                                required={!anonymous}
-                                                disabled={anonymous}
+                                                required={!isAnonymous}
+                                                disabled={isAnonymous}
                                                 className='w-full text-base font-normal h-[40px] md:h-[45px] rounded-[5px] md:rounded-[10px] bg-peepgray border-none placeholder:text-peepinput'
                                             />
                                         </Form.Group>
@@ -334,12 +458,14 @@ function DonatePage() {
                                             className='text-base font-normal h-[40px] md:h-[45px] rounded-[5px] md:rounded-[10px] bg-peepgray border-none placeholder:text-peepinput'
                                         />
                                     </Form.Group>
+                                    {/* Network select moved inline into amount input group */}
                                     <Form.Group controlId='amount'>
                                         <Form.Label className='font-bold text-base md:text-sm md:mb-[7px] mb-[10px]'><p >Amount</p></Form.Label>
-                                        <div className="input-group">
+                                        <div className="input-group flex items-center gap-[8px]">
                                             <div className="input-group-prepend">
                                                 <span className="input-group-text bg-[#D9D9D9] text-base font-bold h-[40px] md:h-[45px] rounded-[5px] md:rounded-[10px] rounded-r-none md:rounded-r-none">GHS</span>
                                             </div>
+                                        
                                             <Form.Control
                                                 type='number'  // Use number type to allow decimals
                                                 step='0.01'   // Specify step to allow decimal values
@@ -348,9 +474,20 @@ function DonatePage() {
                                                 value={amount}
                                                 onChange={handleChange}
                                                 required
-                                                className='text-base font-normal h-[40px] md:h-[45px] rounded-[5px] md:rounded-[10px] bg-peepgray border-none placeholder:text-peepinput'
-
+                                                className='text-base font-normal h-[40px] md:h-[45px] rounded-[5px] md:rounded-[10px] bg-peepgray border-none placeholder:text-peepinput flex-1'
                                             />
+                                                <Form.Select
+                                                name='network'
+                                                value={network}
+                                                onChange={handleChange}
+                                                required
+                                                className='text-base font-normal h-[40px] md:h-[45px] rounded-[5px] md:rounded-[10px] bg-peepgray border-none placeholder:text-peepinput w-[130px]'
+                                            >
+                                                <option value=''>Network</option>
+                                                <option value='MTN'>MTN</option>
+                                                <option value='AT'>Airtel/Tigo</option>
+                                                <option value='TELECEL'>Telecel</option>
+                                            </Form.Select>
                                         </div>
                                     </Form.Group>
                                     <div className="bg-peepgray h-[116px] px-[19px] py-[14px] flex flex-col gap-[6px] rounded-[5px] mt-[11px]">
@@ -360,12 +497,13 @@ function DonatePage() {
                                         <p>Total Donation: GHS{totalDonation}</p> */}
                                         <div className='flex justify-between font-bold text-sm'> Your donation<span className='font-normal text-peepinput'>GHS{amount}</span></div>
                                         <div className='flex justify-between font-bold text-sm'> Service charge (5%)<span className='font-normal text-peepinput'>GHS{serviceFee}</span></div>
+                                        <div className='flex justify-between font-bold text-sm'> Network<span className='font-normal text-peepinput'>{network || '—'}</span></div>
                                         <div className='flex justify-between font-bold text-sm mt-[18px]'> Total<span className='font-normal '> GHS{totalDonation}</span></div>
 
                                     </div>
 
                                     <button type='submit' className="w-full mt-[12px]  rounded-[5px] text-white bg-peepgreen h-[40px] lg:h-[45px] text-sm font-bold" >
-                                        <span>Donate with Paystack</span>
+                                        <span>Donate</span>
                                     </button>
                                 </Form>
                             </div>

@@ -29,7 +29,7 @@ const UserDonations = () => {
             <div className='  pt-[106px] px-[29px] md:px-[44px] lg:px-[67px]  xl:px-[102px] lg:pt-[114px]  xl:pt-[124px] pb-[113px]'>
 
                 <p className='text-sm text-peepinput mb-[7px]'>Welcome</p>
-                <p className='text-lg font-bold '>Nii Addo Tetteh</p>
+                {/* <p className='text-lg font-bold '>Nii Addo Tetteh</p> */}
 
                 <div className="h-min-screen flex gap-[17px] justify-between md:justify-start md:gap-[42px] text-base rounded-[10px] py-[6px] px-[7px] mt-[28px]  md:mt-[15px] lg:mt-[42px] border border-peepmedgray mb-[28px]">
                     {topTabs.map((tab, index) => (
@@ -91,8 +91,8 @@ const UserDonations = () => {
                                                 
                                             >
                                                 <td className=" pl-[19px] py-[21px] md:py-[32px] font-bold">{donation.campaign ? (donation.campaign.campaign_name || '') : ''}</td>
-                                                <td className=" pl-[12px] py-[21px] md:py-[32px] text-peepinput">{new Date(donation.date_created).toLocaleDateString()}</td>
-                                                <td className=" pr-[19px] py-[21px] md:py-[32px] text-peepinput">{donation.amount}</td>
+                                                <td className=" pl-[12px] py-[21px] md:py-[32px] text-peepinput">{new Date(donation.created_at).toLocaleDateString()}</td>
+                                                <td className=" pr-[19px] py-[21px] md:py-[32px] text-peepinput">{donation.currency}{donation.amount}</td>
                                             </tr>
                                         ))}
                                     </tbody>

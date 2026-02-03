@@ -3,6 +3,9 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+# Import the callback view so external providers can hit /payment-callback
+from payments import views as payments_views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('campaign.urls')),

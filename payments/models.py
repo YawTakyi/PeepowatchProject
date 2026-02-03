@@ -52,3 +52,90 @@ class Payment(models.Model):
             self.verified = True
             self.save()
         return self.verified
+    
+
+
+class PaymentTransaction(models.Model):
+
+    STATUS_CHOICES = (
+        ('PENDING', 'Pending'),
+        ('SUCCESS', 'Success'),
+        ('FAILED', 'Failed'),
+    )
+
+    NETWORK_CHOICES = (
+        ('MTN', 'MTN'),
+        ('AT', 'AirtelTigo'),
+        ('TELECEL', 'Telecel'),
+    )
+
+    campaign = models.ForeignKey(
+        Campaign,
+        on_delete=models.CASCADE,
+        related_name='payments'
+    )
+
+    user = models.ForeignKey(
+        CustomUser,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL
+    )
+
+    is_anonymous = models.BooleanField(default=False)
+
+    full_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    phone_number = models.CharField(max_length=20)
+    patron_campaign = models.ForeignKey(PatronCampaign, on_delete=models.CASCADE, null=True, blank=True)
+
+    network = models.CharField(
+        max_length=20,
+        choices=NETWORK_CHOICES
+    )
+
+    email = models.EmailField(blank=True, null=True)
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    currency = models.CharField(
+        max_length=10,
+        default='GHS'
+    )
+
+    provider = models.CharField(
+        max_length=20,
+        default='NALOPAY'
+    )
+
+    reference = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    provider_order_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='PENDING'
+    )
+
+    provider_response = models.JSONField(
+        blank=True,
+        null=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

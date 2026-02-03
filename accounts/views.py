@@ -23,7 +23,7 @@ from staff.serializers import TeamMemberSerializer, SimpleTeamMemberSerializer
 from campaign.models import Campaign
 from campaign.serializers import CampaignSerializer
 from django.db.models import Sum
-from payments.models import Payment
+from payments.models import PaymentTransaction
 from django.conf import settings
 from django.contrib.auth import logout
 from patron.models import PatronCampaign
@@ -329,7 +329,7 @@ class UserProfileView(APIView):
             campaign_id = campaign_data['id']
             
             # Calculate total donations
-            total_donations = Payment.objects.filter(campaign=campaign_id).aggregate(total=Sum('amount'))['total']
+            total_donations = PaymentTransaction.objects.filter(campaign=campaign_id).aggregate(total=Sum('amount'))['total']
             campaign_data['total_donations'] = total_donations if total_donations else 0
 
             # Get team members

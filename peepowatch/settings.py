@@ -26,7 +26,11 @@ SECRET_KEY = 'django-insecure-23g0+y0asv!1qlygxwh_n8dk+j)n)z&vx++w74he-^-j(hg)2q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "kimi-ignitible-sloppily.ngrok-free.dev",
+]
 
 
 # Application definition
@@ -89,7 +93,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'peepowatch',
         'USER': 'postgres',
-        'PASSWORD': '@Ashanti123456',
+        'PASSWORD': '@AbenaYoogin5566',
         'HOST': 'localhost',
         'PORT': '5432',
     }
@@ -197,6 +201,13 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 
 PAYSTACK_SECRET_KEY = 'sk_test_0bc096aa46c40ccbc8282aa366752fe32031008b'
 
+PAYSWITCH_API_KEY ='ZjIxYjY3YzliYTYxMjFjNGEzYTYwODRjY2E5M2M4YjI='
+
+NALOPAY_BASE_URL = "https://api.nalopay.com"
+NALOPAY_MERCHANT_ID = "gcDPKSa3XRaJMwd9ZiXuA3"
+NALOPAY_BASIC_AUTH = "Basic b5057ec2a0a7e93137302e9565216017be4c75fa7231d8ce22f0d86a46bd1ed77c8e399703cb2f878775e598960656e6f2bfd122266ff3ceaad6f3c5412b16a9"
+NALOPAY_SECRET_KEY = "92270c364eec090f0237eaae4348d7265986a265f89f72b35bf7a08cbe0a0539"
+NALOPAY_CALLBACK_URL = "https://kimi-ignitible-sloppily.ngrok-free.dev/payment-callback"
 
 # SESSION_COOKIE_AGE = 5  # 45 minutes
 # SESSION_SAVE_EVERY_REQUEST = True

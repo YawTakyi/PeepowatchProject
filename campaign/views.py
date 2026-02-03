@@ -6,7 +6,9 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework import authentication, permissions
 from payments.models import Payment
+from payments.models import PaymentTransaction
 from payments.serializers import PaymentSerializer
+from payments.serializers import PaymentTransactionSerializer
 from django.core.mail import send_mail
 from django.conf import settings
 from accounts.models import CustomUser
@@ -82,7 +84,7 @@ class CampaignView(APIView):
         campaign_data = []
 
         for campaign in campaigns:
-            total_donations = Payment.objects.filter(campaign=campaign).aggregate(Sum('amount'))['amount__sum'] or 0
+            total_donations = PaymentTransaction.objects.filter(campaign=campaign, status__in=['COMPLETED']).aggregate(Sum('amount'))['amount__sum'] or 0
             funding_progress = min((total_donations / campaign.funding_goal) * 100, 100)
             serializer = CampaignSerializer(campaign, context={'total_donations': total_donations, 'funding_progress': funding_progress})
             campaign_data.append(serializer.data)
@@ -94,7 +96,7 @@ class CampaignDetailView(APIView):
     def get(self, request, pk):
         try:
             campaign = Campaign.objects.get(id=pk)
-            total_donations = Payment.objects.filter(campaign=campaign).aggregate(Sum('amount'))['amount__sum'] or 0
+            total_donations = PaymentTransaction.objects.filter(campaign=campaign, status__in=['COMPLETED']).aggregate(Sum('amount'))['amount__sum'] or 0
             funding_progress = min((total_donations / campaign.funding_goal) * 100, 100)
             serializer = CampaignSerializer(campaign, context={'total_donations': total_donations, 'funding_progress': funding_progress})
             return Response(serializer.data)
@@ -106,12 +108,12 @@ class CampaignDetailView(APIView):
     
 class DonateView(APIView):
     def get(self, request, pk):
-        donations = Payment.objects.filter(campaign=pk)
+        donations = PaymentTransaction.objects.filter(campaign=pk, status__in=["COMPLETED"]).order_by("-created_at")
         if donations.exists():
-            serializer = PaymentSerializer(donations, many=True)
+            serializer = PaymentTransactionSerializer(donations, many=True)
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
-            return Response({"message": "No donations found for this campaign."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"message": "No completed donations found for this campaign."}, status=status.HTTP_404_NOT_FOUND)
 
 
 class UserDonationsView(APIView):
@@ -119,8 +121,8 @@ class UserDonationsView(APIView):
     def get(self, request):
         try:
             user = request.user
-            payments = Payment.objects.filter(user=user)
-            serializer = PaymentSerializer(payments, many=True)
+            payments = PaymentTransaction.objects.filter(user=user)
+            serializer = PaymentTransactionSerializer(payments, many=True)
             return Response(serializer.data)
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

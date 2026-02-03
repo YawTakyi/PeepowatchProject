@@ -14,7 +14,7 @@ from django.conf import settings
 from rest_framework.parsers import MultiPartParser, FormParser
 from django.db.models import Sum
 from rest_framework.views import APIView
-from payments.models import Payment
+from payments.models import PaymentTransaction
 from accounts.models import CustomUser
 
 

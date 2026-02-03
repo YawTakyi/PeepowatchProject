@@ -5,7 +5,7 @@
             "name": "Python: Django",
             "type": "python",
             "request": "launch",
-            "program": "C:\\Users\\Yaw\\source\\proj\\peepowatch\\peepowatch-frontend\\backend\\manage.py",
+            "program": "C:\\Users\\Yaw\\source\\Peep-Crownie\\peepowatch\\new-peepowatch-backend\\manage.py",
             "args": [
                 "runserver",
                 "--noreload",
